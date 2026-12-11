@@ -32,6 +32,32 @@ const verifyUser = async (req, res, next) => {
   }
 };
 
+ // GET: All upcoming events (Public)
+router.get("/", async (req, res) => {
+  try {
+    const db = await connectDB();
+
+    const events = await db
+      .collection("events")
+      .find({
+        eventDate: { $gt: new Date() },
+      })
+      .sort({ eventDate: 1 })
+      .toArray();
+
+    res.status(200).json({
+      success: true,
+      events,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch upcoming events",
+    });
+  }
+});
+
+
 // All routes below require login
 router.use(verifyUser);
 
