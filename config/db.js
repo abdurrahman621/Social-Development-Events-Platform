@@ -21,6 +21,15 @@ const connectDB = async () => {
     await client.connect();
 
     db = client.db("social_development");
+    await db.collection("eventParticipants").createIndex(
+  {
+    eventId: 1,
+    userEmail: 1,
+  },
+  {
+    unique: true,
+  }
+);
 
     console.log("MongoDB Connected Successfully!");
 

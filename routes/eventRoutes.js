@@ -382,11 +382,18 @@ router.post("/:id/join", async (req, res) => {
             message: "You joined the event successfully",
         });
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Failed to join event",
-        });
-    }
+  if (error.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: "You have already joined this event",
+    });
+  }
+
+  res.status(500).json({
+    success: false,
+    message: "Failed to join event",
+  });
+}
 });
 
 
