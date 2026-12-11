@@ -5,6 +5,7 @@ import cors from "cors";
 import connectDB from "./config/db.js";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./config/auth.js";
+import eventRoutes from "./routes/eventRoutes.js";
 
 const app = express();
 
@@ -21,6 +22,8 @@ app.use(
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
+
+app.use("/api/events", eventRoutes);
 
 // Test route
 app.get("/", (req, res) => {
