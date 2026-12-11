@@ -35,6 +35,73 @@ const verifyUser = async (req, res, next) => {
 // All routes below require login
 router.use(verifyUser);
 
+
+// CREATE: New Event
+router.post("/", async (req, res) => {
+  try {
+    const {
+      title,
+      description,
+      eventType,
+      image,
+      location,
+      eventDate,
+    } = req.body;
+
+    // Check required fields
+    if (
+      !title ||
+      !description ||
+      !eventType ||
+      !image ||
+      !location ||
+      !eventDate
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+
+    // Validate event date
+    const date = new Date(eventDate);
+
+    if (Number.isNaN(date.getTime()) || date <= new Date()) {
+      return res.status(400).json({
+        success: false,
+        message: "Event date must be in the future",
+      });
+    }
+
+    const db = await connectDB();
+
+    const newEvent = {
+      title,
+      description,
+      eventType,
+      image,
+      location,
+      eventDate: date,
+      creatorEmail: req.userEmail,
+      createdAt: new Date(),
+    };
+
+    const result = await db.collection("events").insertOne(newEvent);
+
+    res.status(201).json({
+      success: true,
+      message: "Event created successfully",
+      eventId: result.insertedId,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to create event",
+    });
+  }
+});
+
+
 // GET: Logged-in user's own events
 router.get("/my-events", async (req, res) => {
   try {
